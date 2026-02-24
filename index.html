@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DevJobs</title>
+
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family:
+          Segoe UI,
+          sans-serif;
+      }
+
+      body {
+        background: #f4f6f8;
+        color: #19202d;
+      }
+
+      .header {
+        background: linear-gradient(135deg, #5964e0, #7b8cff);
+        height: 160px;
+        border-bottom-left-radius: 60px;
+        padding: 40px 80px;
+        color: white;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+      }
+      .modes {
+        display: flex;
+        height: 20px;
+        gap: 20px;
+      }
+
+      .logo-text {
+        font-size: 22px;
+        font-weight: 700;
+      }
+
+      .search-bar {
+        background: white;
+        width: 80%;
+        max-width: 900px;
+        margin: -35px auto 0 auto;
+        padding: 15px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+      }
+
+      .search-bar input {
+        border: none;
+        outline: none;
+        font-size: 14px;
+        width: 30%;
+      }
+
+      .search-bar button {
+        background: #5964e0;
+        color: white;
+        border: none;
+        padding: 12px 25px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 600;
+      }
+
+      .search-bar button:hover {
+        background: #3f4bd8;
+      }
+
+      .container {
+        width: 80%;
+        max-width: 1100px;
+        margin: 60px auto;
+        display: flex;
+        justify-content: center;
+      }
+
+      .card {
+        background: white;
+        width: 320px;
+        padding: 30px 25px 25px;
+        border-radius: 12px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+        position: relative;
+        transition: 0.3s;
+      }
+
+      .card:hover {
+        transform: translateY(-6px);
+      }
+
+      .logo {
+        width: 50px;
+        height: 50px;
+        border-radius: 12px;
+        background: #ff6a3d;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-weight: 700;
+        font-size: 18px;
+        position: absolute;
+        top: -25px;
+      }
+
+      .meta {
+        margin-top: 35px;
+        color: #6e8098;
+        font-size: 14px;
+      }
+
+      .meta span {
+        margin: 0 6px;
+      }
+
+      .title {
+        margin: 12px 0;
+        font-size: 18px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: 0.3s;
+      }
+
+      .title:hover {
+        color: #5964e0;
+      }
+
+      .company {
+        color: #6e8098;
+        font-size: 14px;
+        margin-bottom: 25px;
+      }
+
+      .location {
+        color: #5964e0;
+        font-size: 14px;
+        font-weight: 600;
+      }
+
+      .load-more {
+        display: block;
+        margin: 20px auto 60px;
+        background: #5964e0;
+        color: white;
+        border: none;
+        padding: 12px 30px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 600;
+      }
+      .load-more:hover {
+        background: #3f4bd8;
+      }
+      .btn1 {
+        display: none;
+      }
+    </style>
+  </head>
+
+  <body>
+    <header class="header">
+      <div class="logo-text">devjobs</div>
+      <div class="modes">
+        <img src="assets/desktop/icon-sun.svg" class="sun" />
+        <img src="assets/desktop/icon-moon.svg" class="moon" />
+      </div>
+    </header>
+
+    <div class="search-bar">
+      <input
+        type="text"
+        placeholder="Filter by title, companies, expertise..."
+        class="input1"
+      />
+      <input type="text" placeholder="Filter by location..." class="input2" />
+      <button class="btn">Search</button>
+      <button class="btn1">Search</button>
+    </div>
+
+    <div class="container"></div>
+
+    <button class="load-more">Load More</button>
+  </body>
+  <script>
+    const btn = document.querySelector(".btn");
+    const container = document.querySelector(".container");
+    const URL = "./data.json";
+
+    async function addCards() {
+      const input1 = document.querySelector(".input1").value;
+      const input2 = document.querySelector(".input2").value;
+      const search1 = input1.toLowerCase();
+
+      const promise = await fetch(URL);
+      const data = await promise.json();
+      console.log(data);
+      const box = document.createElement("div");
+      for (let i = 0; i < data.length; i++) {
+        if (
+          data[i].company.toLowerCase().includes(search1) ||
+          data[i].position.toLowerCase().includes(search1) ||
+          data[i].contract.toLowerCase().includes(search1)
+        ) {
+          if (input2.toLowerCase() === data[i].location.toLowerCase()) {
+            box.innerHTML = `
+              <div class="card">
+                  <div class="logo"><img src='${data[i].logo}' ></div>
+                  <div class="meta">${data[i].postedAt} <span>•</span> ${data[i].contract}</div>
+                  <div class="title">${data[i].position}</div>
+                  <div class="company">${data[i].company}</div>
+                  <div class="location">${data[i].location}</div>
+              </div>
+            `;
+          }
+          container.appendChild(box);
+        }
+      }
+    }
+    btn.addEventListener("click", addCards);
+    const light = document.querySelector(".sun");
+    const dark = document.querySelector(".moon");
+    light.addEventListener("click", function () {
+      document.querySelector(".search-bar").style.backgroundColor =
+        "rgb(55, 55, 55)";
+      document.querySelector(".input1").style.backgroundColor =
+        "rgb(55, 55, 55)";
+      document.querySelector(".input2").style.backgroundColor =
+        "rgb(55, 55, 55)";
+      document.querySelector("body").style.backgroundColor = "black";
+      document.querySelector("body").style.color = "white";
+      document.querySelector(".card").style.backgroundColor = "rgb(55, 55, 55)";
+    });
+
+    async function mainCards() {
+      const promise1 = await fetch(URL);
+      const data1 = await promise1.json();
+      const box1 = document.createElement("div");
+
+      for (let i = 0; i < data1.length; i++) {
+        box1.innerHTML = `
+         <div class="card">
+                  <div class="logo"><img src='${data1[i].logo}' ></div>
+                  <div class="meta">${data1[i].postedAt} <span>•</span> ${data[i].contract}</div>
+                  <div class="title">${data1[i].position}</div>
+                  <div class="company">${data1[i].company}</div>
+                  <div class="location">${data1[i].location}</div>
+              </div>
+        `;
+        container.appendChild(box1);
+      }
+    }
+    const btn1 = document.querySelector(".btn1");
+    btn1.addEventListener("click", mainCards());
+  </script>
+</html>
